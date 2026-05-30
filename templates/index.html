@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecological Matchmaker AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            animation: float 10s infinite ease-in-out alternate;
+        }
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(58, 123, 213, 0.3);
+            top: -100px;
+            left: -100px;
+        }
+        .blob-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(0, 210, 255, 0.2);
+            bottom: -50px;
+            right: -50px;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 30px) scale(1.1); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 2.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .tooltip-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: help;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .tooltip-icon:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .tooltip-icon::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(15, 23, 42, 0.95);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: normal;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .tooltip-icon:hover::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.2);
+        }
+
+        option {
+            background: var(--bg-dark);
+            color: #fff;
+        }
+
+        .btn-predict {
+            grid-column: 1 / -1;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 10px 20px -10px var(--primary);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -10px var(--primary);
+        }
+
+        .result-box {
+            grid-column: 1 / -1;
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .result-box.show {
+            display: block;
+            opacity: 1;
+        }
+
+        .result-title {
+            font-size: 1rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-species {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            grid-column: 1 / -1;
+            margin-top: 1rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <h1>Ecological Matchmaker</h1>
+        <p class="subtitle">Enter the environmental parameters to predict the perfect fish species.</p>
+
+        <form id="predictForm" class="form-grid">
+            
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="tank_size">Tank Size (Gallons)</label>
+                    <span class="tooltip-icon" data-tooltip="The minimum aquarium volume needed for the fish to thrive.">?</span>
+                </div>
+                <input type="number" id="tank_size" value="5" step="0.1" required>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="temp_min">Min Temp (°C)</label>
+                    <span class="tooltip-icon" data-tooltip="The lowest safe water temperature in Celsius.">?</span>
+                </div>
+                <input type="number" id="temp_min" value="25.0" step="0.1" required>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="temp_max">Max Temp (°C)</label>
+                    <span class="tooltip-icon" data-tooltip="The highest safe water temperature in Celsius.">?</span>
+                </div>
+                <input type="number" id="temp_max" value="27.0" step="0.1" required>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="ph_min">Min pH</label>
+                    <span class="tooltip-icon" data-tooltip="The most acidic water level the fish can tolerate.">?</span>
+                </div>
+                <input type="number" id="ph_min" value="6.5" step="0.1" required>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="ph_max">Max pH</label>
+                    <span class="tooltip-icon" data-tooltip="The most alkaline water level the fish can tolerate.">?</span>
+                </div>
+                <input type="number" id="ph_max" value="7.5" step="0.1" required>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="water_hardness">Water Hardness (dGH)</label>
+                    <span class="tooltip-icon" data-tooltip="The amount of dissolved minerals in the water.">?</span>
+                </div>
+                <input type="number" id="water_hardness" value="5" step="1" required>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="genus">Genus / Family</label>
+                    <span class="tooltip-icon" data-tooltip="The scientific classification group of the fish.">?</span>
+                </div>
+                <select id="genus" required>
+                    {% for genus in genera %}
+                    <option value="{{ genus }}" {% if genus == 'Betta' %}selected{% endif %}>{{ genus }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="care_level">Care Level</label>
+                    <span class="tooltip-icon" data-tooltip="How difficult it is to keep this fish healthy.">?</span>
+                </div>
+                <select id="care_level" required>
+                    <option value="Easy">Easy</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="Difficult">Difficult</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <div class="tooltip-container">
+                    <label for="diet_type">Diet Type</label>
+                    <span class="tooltip-icon" data-tooltip="What kind of food the fish naturally eats.">?</span>
+                </div>
+                <select id="diet_type" required>
+                    <option value="Carnivore">Carnivore</option>
+                    <option value="Herbivore">Herbivore</option>
+                    <option value="Omnivore">Omnivore</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-predict">Find Match</button>
+            <div class="loading" id="loadingText">Analyzing ecosystems...</div>
+            
+            <div class="result-box" id="resultBox">
+                <div class="result-title">Perfect Match Found:</div>
+                <div class="result-species" id="speciesResult">Betta splendens</div>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('predictForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.querySelector('.btn-predict');
+            const loading = document.getElementById('loadingText');
+            const resultBox = document.getElementById('resultBox');
+            const speciesResult = document.getElementById('speciesResult');
+
+            btn.style.display = 'none';
+            loading.style.display = 'block';
+            resultBox.classList.remove('show');
+
+            const data = {
+                tank_size: document.getElementById('tank_size').value,
+                temp_min: document.getElementById('temp_min').value,
+                temp_max: document.getElementById('temp_max').value,
+                ph_min: document.getElementById('ph_min').value,
+                ph_max: document.getElementById('ph_max').value,
+                water_hardness: document.getElementById('water_hardness').value,
+                genus: document.getElementById('genus').value,
+                care_level: document.getElementById('care_level').value,
+                diet_type: document.getElementById('diet_type').value,
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    speciesResult.textContent = result.species;
+                    resultBox.classList.add('show');
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Connection error. Is the server running?');
+            } finally {
+                btn.style.display = 'block';
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
